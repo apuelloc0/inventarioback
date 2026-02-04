@@ -18,6 +18,11 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Credenciales inválidas.' });
     }
 
+    // Verificar si el usuario está activo
+    if (usuario.activo === false) {
+      return res.status(403).json({ message: 'Usuario desactivado. Contacte al administrador.' });
+    }
+
     // 2. Verificar contraseña
     const esCorrecto = await bcrypt.compare(password, usuario.password);
     if (!esCorrecto) {
@@ -51,7 +56,7 @@ router.post('/login', async (req, res) => {
 // --- REGISTRO DE USUARIO ---
 router.post('/registro', async (req, res) => {
   try {
-    const { nombre, apellido, email, password, tipoUsuario, telefono, cedula } = req.body;
+    const { nombre, email, password, telefono, cedula, username } = req.body;
 
     // 1. Verificar si ya existe
     const existe = await Usuario.findOne({ where: { email } });
@@ -63,15 +68,21 @@ router.post('/registro', async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
+    // LÓGICA DE SEGURIDAD:
+    // Si es el primer usuario en la base de datos, será 'admin'.
+    // Los siguientes serán 'cobrador' por defecto.
+    const usuariosCount = await Usuario.count();
+    const rolAsignado = usuariosCount === 0 ? 'admin' : 'cobrador';
+
     // 3. Crear usuario
     const nuevoUsuario = await Usuario.create({
       nombre,
-      apellido,
       email,
       password: hashedPassword,
-      rol: tipoUsuario || 'secretaria',
+      rol: rolAsignado,
       telefono,
-      cedula
+      cedula,
+      username: username || email.split('@')[0] // Si no envían username, usamos la parte del correo
     });
 
     res.status(201).json({

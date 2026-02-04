@@ -7,7 +7,7 @@ const { connectDB } = require('./models/database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// 1. Conectar a Base de Datos (MySQL)
+// 1. Conectar a Base de Datos
 connectDB();
 
 // 2. Middlewares Globales
@@ -21,10 +21,11 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // 3. Rutas de la API
 app.use('/api/auth', require('./api/auth'));
-app.use('/api/estudiantes', require('./api/estudiantes'));
-app.use('/api/inscripciones', require('./api/inscripciones'));
-app.use('/api/pagos', require('./api/pagos'));
-app.use('/api/documentos', require('./api/documentos'));
+app.use('/api/clientes', require('./api/clientes'));
+app.use('/api/productos', require('./api/productos'));
+app.use('/api/contratos', require('./api/contratos'));
+app.use('/api/abonos', require('./api/abonos'));
+app.use('/api/usuarios', require('./api/usuarios'));
 
 // 4. Iniciar Servidor
 app.listen(PORT, () => {
